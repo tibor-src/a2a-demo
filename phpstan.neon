@@ -1,8 +1,27 @@
 includes:
     - vendor/larastan/larastan/extension.neon
+    - vendor/pestphp/pest-plugin-phpstan/extension.neon
 
 parameters:
     paths:
         - app/
-    level: 6
+        - tests/
+    level: max
     treatPhpDocTypesAsCertain: false
+    reportUnmatchedIgnoredErrors: true
+    ignoreErrors:
+        -
+            identifier: missingType.generics
+            path: tests
+        -
+            identifier: pest.expectation.redundant
+            path: tests
+        -
+            identifier: offsetAccess.nonOffsetAccessible
+            path: tests
+        -
+            identifier: argument.type
+            path: tests
+        -
+            identifier: method.nonObject
+            path: tests

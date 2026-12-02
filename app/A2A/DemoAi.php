@@ -6,9 +6,9 @@ namespace App\A2A;
 
 final class DemoAi
 {
-    public const DEFAULT_PROVIDER = 'openrouter';
+    public const string DEFAULT_PROVIDER = 'openrouter';
 
-    public const DEFAULT_MODEL = 'meta-llama/llama-3.1-8b-instruct';
+    public const string DEFAULT_MODEL = 'meta-llama/llama-3.1-8b-instruct';
 
     public static function provider(): string
     {

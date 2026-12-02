@@ -22,6 +22,7 @@ final class TranslateText implements Tool
     {
         $text = $request['text'] ?? '';
         $text = is_string($text) ? $text : '';
+
         $language = $request['target_language'] ?? 'Spanish';
         $language = is_string($language) && $language !== '' ? $language : 'Spanish';
 

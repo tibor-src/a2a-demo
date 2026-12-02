@@ -1,12 +1,12 @@
 # a2a-demo
 
-Public Laravel demo that consumes [`tibor-src/a2a-laravel`](https://github.com/tibor-src/a2a-laravel) **v0.1.0** and proves Agent2Agent (A2A) over **HTTPS** between two hosts.
+Public Laravel demo that consumes [`tibor-src/a2a-laravel`](https://github.com/tibor-src/a2a-laravel) **v0.1.1** and proves Agent2Agent (A2A) over **HTTPS** between two hosts.
 
-This is a consumer app. It does not change `tibor-src/a2a-laravel` or `tibor-src/a2a-php`. `tibor-src/a2a-laravel` is **not on Packagist**; this app requires it from GitHub via Composer VCS. `tibor-src/a2a-php` ^0.1.0 resolves from Packagist.
+This is a consumer app. It does not change `tibor-src/a2a-laravel` or `tibor-src/a2a-php`. `tibor-src/a2a-laravel` is **not on Packagist**; this app requires it from GitHub via Composer VCS. `tibor-src/a2a-php` ^0.1.1 resolves from Packagist.
 
 ## Requirements
 
-- PHP 8.5+
+- PHP 8.5 and 8.6 (`composer.json` is `"php": "^8.5"`, so 8.6 is allowed; GitHub Actions requires both)
 - Laravel 13
 - [Laravel Herd](https://herd.laravel.com) (or another reverse proxy) for local HTTPS `.test` sites
 
@@ -141,12 +141,15 @@ Default `php artisan test` stays faked and offline. It does not call providers o
 ## Tests
 
 ```bash
-php artisan test
-vendor/bin/pint --test
-vendor/bin/phpstan analyse --memory-limit=1G
+composer test
+composer test:lint
+composer test:types
+composer test:type-coverage
 ```
 
-Default feature tests fake the Laravel AI SDK (`WorkerAgent::fake()`) and may fake outbound A2A (`A2A::fake()`). They still assert agent card URLs are `https://` and that the coordinator client uses `A2A_WORKER_URL`.
+Default feature tests fake the Laravel AI SDK (`WorkerAgent::fake()`) and may fake outbound A2A (`A2A::fake()`). They still assert agent card URLs are `https://` and that the coordinator client uses `A2A_WORKER_URL`. GitHub Actions runs Pint, Rector, Larastan (max), type coverage, mutation (PHP 8.5), and the default Pest suite on PHP 8.5 and 8.6. 8.6 is required. CI does not run the live group and does not need API keys.
+
+Pest 5 and PHPUnit 13 are the current test stack. The live group still auto-skips without a provider key.
 
 A2A TCK: `php artisan a2a:tck` is documented for the package workbench, not as a drop-in for this third-party app. This demo does not run the official [a2a-tck](https://github.com/a2aproject/a2a-tck) suite.
 

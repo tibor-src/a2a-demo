@@ -6,6 +6,7 @@ namespace App\Providers;
 
 use App\Ai\Agents\CoordinatorAgent;
 use App\Ai\Agents\WorkerAgent;
+use Illuminate\Routing\Router;
 use Illuminate\Support\ServiceProvider;
 use TiborSrc\A2A\Laravel\A2AManager;
 
@@ -19,7 +20,7 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->bindAgentFromHost();
-        $this->app['router']->a2a();
+        $this->app->make(Router::class)->a2a();
     }
 
     private function bindAgentFromHost(): void
@@ -29,8 +30,8 @@ class AppServiceProvider extends ServiceProvider
         }
 
         $host = request()->getHost();
-        $workerUrl = rtrim((string) config('a2a.agents.worker.card', 'https://worker.a2a-demo.test'), '/');
-        $coordinatorUrl = rtrim((string) config('a2a.coordinator_url', 'https://coordinator.a2a-demo.test'), '/');
+        $workerUrl = rtrim($this->configString('a2a.agents.worker.card', 'https://worker.a2a-demo.test'), '/');
+        $coordinatorUrl = rtrim($this->configString('a2a.coordinator_url', 'https://coordinator.a2a-demo.test'), '/');
 
         if (str_contains($host, 'worker.a2a-demo.test') || str_starts_with($host, 'worker.')) {
             config([
@@ -51,5 +52,12 @@ class AppServiceProvider extends ServiceProvider
             ]);
             $this->app->forgetInstance(A2AManager::class);
         }
+    }
+
+    private function configString(string $key, string $default): string
+    {
+        $value = config($key, $default);
+
+        return is_string($value) && $value !== '' ? $value : $default;
     }
 }
