@@ -65,7 +65,7 @@
         "test:types": "phpstan analyse --memory-limit=1G",
         "test:type-coverage": "pest --type-coverage --min=100 --compact",
         "test:refactor": "rector --dry-run",
-        "test:mutate": "pest --mutate --everything --covered-only --parallel --min=50 --compact",
+        "test:mutate": "pest --mutate --everything --covered-only --min=50 --compact",
         "lint": [
             "pint --parallel",
             "rector"
