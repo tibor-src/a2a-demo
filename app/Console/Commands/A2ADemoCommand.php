@@ -7,6 +7,7 @@ namespace App\Console\Commands;
 use App\A2A\A2AText;
 use App\A2A\CoordinatorOrchestrator;
 use Illuminate\Console\Command;
+use Override;
 use TiborSrc\A2A\Id;
 use TiborSrc\A2A\Laravel\Facades\A2A;
 use TiborSrc\A2A\Types\GetExtendedAgentCardRequest;
@@ -23,11 +24,13 @@ use function Laravel\Prompts\warning;
 
 final class A2ADemoCommand extends Command
 {
+    #[Override]
     protected $signature = 'a2a:demo
                             {text : Text to summarize, then translate}
                             {--language=Spanish : Target language for the translation}
                             {--stream : Use SendStreamingMessage against the coordinator}';
 
+    #[Override]
     protected $description = 'Call the coordinator over HTTPS to summarize then translate via the worker';
 
     public function handle(CoordinatorOrchestrator $orchestrator): int

@@ -7,6 +7,7 @@ use App\Ai\Agents\CoordinatorAgent;
 use App\Ai\Agents\WorkerAgent;
 use TiborSrc\A2A\Laravel\Facades\A2A;
 use TiborSrc\A2A\Protocol;
+use TiborSrc\A2A\Types\AgentSkill;
 
 it('serves the coordinator agent card over an https URL', function (): void {
     $this->serveCoordinator();
@@ -15,7 +16,7 @@ it('serves the coordinator agent card over an https URL', function (): void {
 
     expect($card->name)->toBe('CoordinatorAgent')
         ->and($card->skills)->not->toBeEmpty()
-        ->and(array_map(fn ($skill) => $skill->id, $card->skills))->toContain('summarize-then-translate');
+        ->and(array_map(fn (AgentSkill $skill): string => $skill->id, $card->skills))->toContain('summarize-then-translate');
 
     foreach ($card->supportedInterfaces as $interface) {
         expect($interface->url)->toStartWith('https://');
@@ -32,7 +33,7 @@ it('serves the worker agent card with summarize and translate skills on https', 
     $this->serveWorker();
 
     $card = A2A::card();
-    $ids = array_map(fn ($skill) => $skill->id, $card->skills);
+    $ids = array_map(fn (AgentSkill $skill): string => $skill->id, $card->skills);
 
     expect($card->name)->toBe('WorkerAgent')
         ->and($ids)->toContain('SummarizeText', 'TranslateText')
@@ -58,7 +59,8 @@ it('configures the coordinator client to use the https worker URL', function ():
         ->and(config('a2a.base_url'))->toStartWith('https://');
 
     $fake = A2A::fake()->withCard('https://worker.a2a-demo.test', $this->workerCard());
-    $client = A2A::client((string) config('a2a.agents.worker.card'));
+    $workerCard = config('a2a.agents.worker.card');
+    $client = A2A::client(is_string($workerCard) ? $workerCard : 'https://worker.a2a-demo.test');
 
     expect($client)->not->toBeNull()
         ->and(config('a2a.agents.worker.card'))->toStartWith('https://');

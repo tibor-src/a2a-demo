@@ -56,12 +56,8 @@ it('asserts outbound coordinator A2A uses the configured https worker base URL',
 
     app(CoordinatorOrchestrator::class)->compose('Summarize then translate into Spanish: The rain in Spain.');
 
-    $fake->assertSent('https://worker.a2a-demo.test', function (SendMessageRequest $request): bool {
-        return str_contains((string) $request->message->parts[0]->text, 'Summarize');
-    });
-    $fake->assertSent('https://worker.a2a-demo.test', function (SendMessageRequest $request): bool {
-        return str_contains((string) $request->message->parts[0]->text, 'Translate');
-    });
+    $fake->assertSent('https://worker.a2a-demo.test', fn (SendMessageRequest $request): bool => str_contains((string) $request->message->parts[0]->text, 'Summarize'));
+    $fake->assertSent('https://worker.a2a-demo.test', fn (SendMessageRequest $request): bool => str_contains((string) $request->message->parts[0]->text, 'Translate'));
 });
 
 it('forwards the worker marker in the composed coordinator result', function (): void {

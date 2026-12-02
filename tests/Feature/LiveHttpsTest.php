@@ -19,8 +19,8 @@ use TiborSrc\A2A\Types\TaskState;
 use TiborSrc\A2A\Types\TaskStatusUpdateEvent;
 
 it('runs the full user > coordinator > worker chain over real HTTPS', function (): void {
-    $coordinatorUrl = rtrim((string) env('A2A_COORDINATOR_URL', 'https://coordinator.a2a-demo.test'), '/');
-    $workerUrl = rtrim((string) env('A2A_WORKER_URL', 'https://worker.a2a-demo.test'), '/');
+    $coordinatorUrl = rtrim(a2aDemoHttpsUrl('a2a.coordinator_url', 'https://coordinator.a2a-demo.test'), '/');
+    $workerUrl = rtrim(a2aDemoHttpsUrl('a2a.agents.worker.card', 'https://worker.a2a-demo.test'), '/');
 
     expect($coordinatorUrl)->toStartWith('https://')
         ->and($workerUrl)->toStartWith('https://');
@@ -45,9 +45,11 @@ it('runs the full user > coordinator > worker chain over real HTTPS', function (
         ->and($text)->toContain(WorkerMarker::line())
         ->and(LanguageHints::matches($spanish, LanguageHints::spanish()) ? 'matched' : 'unmatched: '.$spanish)->toBe('matched');
 
-    expect($response->task)->toBeInstanceOf(Task::class);
-    $task = $client->getTask(new GetTaskRequest($response->task->id));
-    expect($task->id)->toBe($response->task->id)
+    $created = $response->task;
+    expect($created)->toBeInstanceOf(Task::class);
+    assert($created instanceof Task);
+    $task = $client->getTask(new GetTaskRequest($created->id));
+    expect($task->id)->toBe($created->id)
         ->and($task->status->state)->toBe(TaskState::Completed);
 
     $events = $client->sendStreamingMessage(new SendMessageRequest(new Message(
@@ -86,8 +88,9 @@ it('runs the full user > coordinator > worker chain over real HTTPS', function (
     }
 
     expect($hasText)->toBeTrue()
-        ->and($terminal)->toBeInstanceOf(TaskStatusUpdateEvent::class)
-        ->and($terminal->status->state)->toBe(TaskState::Completed)
+        ->and($terminal)->toBeInstanceOf(TaskStatusUpdateEvent::class);
+    assert($terminal instanceof TaskStatusUpdateEvent);
+    expect($terminal->status->state)->toBe(TaskState::Completed)
         ->and($streamed)->toContain(WorkerMarker::line());
 
     $french = A2AText::translationSection($streamed, 'French');
@@ -95,8 +98,8 @@ it('runs the full user > coordinator > worker chain over real HTTPS', function (
 })->skip(fn (): bool => a2aDemoMissingLiveProviderKey(), a2aDemoLiveSkipReason())->group('live');
 
 it('serves both agent cards over https on the live hosts', function (): void {
-    $coordinatorUrl = rtrim((string) env('A2A_COORDINATOR_URL', 'https://coordinator.a2a-demo.test'), '/');
-    $workerUrl = rtrim((string) env('A2A_WORKER_URL', 'https://worker.a2a-demo.test'), '/');
+    $coordinatorUrl = rtrim(a2aDemoHttpsUrl('a2a.coordinator_url', 'https://coordinator.a2a-demo.test'), '/');
+    $workerUrl = rtrim(a2aDemoHttpsUrl('a2a.agents.worker.card', 'https://worker.a2a-demo.test'), '/');
 
     $coordinator = A2A::client($coordinatorUrl)->getExtendedAgentCard(new GetExtendedAgentCardRequest);
     $worker = A2A::client($workerUrl)->getExtendedAgentCard(new GetExtendedAgentCardRequest);

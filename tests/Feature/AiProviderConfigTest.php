@@ -33,6 +33,20 @@ it('uses the openrouter key env for the live group by default', function (): voi
         ->and(a2aDemoLiveSkipReason())->toBe('Set OPENROUTER_API_KEY to run the live HTTPS group.');
 });
 
+it('treats a blank provider key as missing for the live group', function (): void {
+    $original = config('ai.providers.openrouter.key');
+
+    try {
+        config(['ai.providers.openrouter.key' => '']);
+        expect(DemoAi::missingLiveKey())->toBeTrue();
+
+        config(['ai.providers.openrouter.key' => 'test-key']);
+        expect(DemoAi::missingLiveKey())->toBeFalse();
+    } finally {
+        config(['ai.providers.openrouter.key' => $original]);
+    }
+});
+
 it('exposes the configured model on the worker agent', function (): void {
     $agent = new WorkerAgent;
 
@@ -68,5 +82,25 @@ it('documents openrouter first in the real API key readme section', function ():
         ->and($readme)->toContain('coordinator.a2a-demo.test')
         ->and($readme)->toContain('php artisan test --group=live')
         ->and($readme)->toContain('A2A_STORE=file')
+        ->and($readme)->toContain('PHP 8.5 and 8.6')
+        ->and($readme)->toContain('**v0.1.1**')
         ->and(strpos((string) $readme, 'OPENROUTER_API_KEY'))->toBeLessThan(strpos((string) $readme, 'To use OpenAI instead'));
+});
+
+it('excludes the live group from the default phpunit config', function (): void {
+    $xml = file_get_contents(base_path('phpunit.xml'));
+
+    expect($xml)->not->toBeFalse()
+        ->and($xml)->toContain('<group>live</group>')
+        ->and($xml)->toContain('<exclude>');
+});
+
+it('requires a2a-laravel 0.1.1 and allows php 8.6', function (): void {
+    $composer = file_get_contents(base_path('composer.json'));
+
+    expect($composer)->not->toBeFalse()
+        ->and($composer)->toContain('"php": "^8.5"')
+        ->and($composer)->toContain('"tibor-src/a2a-laravel": "^0.1.1"')
+        ->and($composer)->toContain('"pestphp/pest": "^5.0"')
+        ->and($composer)->toContain('https://github.com/tibor-src/a2a-laravel.git');
 });

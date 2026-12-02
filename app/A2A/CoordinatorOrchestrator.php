@@ -60,12 +60,19 @@ final class CoordinatorOrchestrator
 
     public function workerUrl(): string
     {
-        return rtrim((string) config('a2a.agents.worker.card', 'https://worker.a2a-demo.test'), '/');
+        return rtrim($this->configString('a2a.agents.worker.card', 'https://worker.a2a-demo.test'), '/');
     }
 
     public function coordinatorUrl(): string
     {
-        return rtrim((string) config('a2a.coordinator_url', 'https://coordinator.a2a-demo.test'), '/');
+        return rtrim($this->configString('a2a.coordinator_url', 'https://coordinator.a2a-demo.test'), '/');
+    }
+
+    private function configString(string $key, string $default): string
+    {
+        $value = config($key, $default);
+
+        return is_string($value) && $value !== '' ? $value : $default;
     }
 
     private function clientUrl(AgentCard $card, string $fallback): string

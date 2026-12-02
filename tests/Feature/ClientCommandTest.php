@@ -37,3 +37,12 @@ it('streams from the coordinator when --stream is passed', function (): void {
         '--stream' => true,
     ])->assertSuccessful();
 });
+
+it('fails the artisan client when the coordinator URL is not https', function (): void {
+    $this->serveCoordinator();
+    config(['a2a.coordinator_url' => 'http://coordinator.a2a-demo.test']);
+
+    $this->artisan('a2a:demo', [
+        'text' => 'Laravel is a PHP framework.',
+    ])->assertFailed();
+});

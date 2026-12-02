@@ -42,15 +42,15 @@ final class DemoController extends Controller
 
     public function send(Request $request): RedirectResponse
     {
-        $validated = $request->validate([
+        $request->validate([
             'text' => ['required', 'string', 'max:20000'],
             'language' => ['nullable', 'string', 'max:40'],
         ]);
 
-        $language = is_string($validated['language'] ?? null) && $validated['language'] !== ''
-            ? $validated['language']
-            : 'Spanish';
-        $prompt = 'Summarize then translate into '.$language.":\n\n".$validated['text'];
+        $text = $request->string('text')->toString();
+        $language = $request->string('language')->value() ?: 'Spanish';
+
+        $prompt = 'Summarize then translate into '.$language.":\n\n".$text;
         $coordinatorUrl = $this->orchestrator->coordinatorUrl();
 
         try {
@@ -63,8 +63,8 @@ final class DemoController extends Controller
             ));
 
             return back()->with('a2a_result', $this->resultPayload($response));
-        } catch (Throwable $exception) {
-            return back()->with('a2a_error', $exception->getMessage())->withInput();
+        } catch (Throwable $throwable) {
+            return back()->with('a2a_error', $throwable->getMessage())->withInput();
         }
     }
 

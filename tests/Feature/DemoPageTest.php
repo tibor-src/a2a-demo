@@ -45,3 +45,15 @@ it('sends a form message to the coordinator over https', function (): void {
             && str_contains($text, 'German');
     });
 });
+
+it('requires demo form text', function (): void {
+    $this->serveCoordinator();
+    $this->withoutMiddleware(ValidateCsrfToken::class);
+
+    $this->from('/')
+        ->post('/send', [
+            'language' => 'Spanish',
+        ])
+        ->assertRedirect('/')
+        ->assertSessionHasErrors('text');
+});

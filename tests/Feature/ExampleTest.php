@@ -1,7 +1,7 @@
 <?php
 
-test('the application returns a successful response', function () {
-    $response = $this->get('/');
+declare(strict_types=1);
 
-    $response->assertStatus(200);
+it('serves the application health endpoint', function (): void {
+    $this->get('/up')->assertOk();
 });

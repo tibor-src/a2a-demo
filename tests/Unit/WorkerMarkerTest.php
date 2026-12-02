@@ -41,3 +41,12 @@ it('parses coordinator skill prompts for the worker', function (): void {
         ->and($skills->language($translate))->toBe('French')
         ->and($skills->payload($translate))->toBe('Laravel is a PHP framework.');
 });
+
+it('defaults the worker translate language to Spanish', function (): void {
+    $skills = new WorkerSkills;
+
+    expect($skills->language('Use the TranslateText skill. Translate this summary.'))->toBe('Spanish')
+        ->and($skills->payload('plain prompt with no delimiter'))->toBe('plain prompt with no delimiter')
+        ->and(WorkerMarker::append(''))->toBe(WorkerMarker::line())
+        ->and(A2AText::translationSection('no translation label', 'Spanish'))->toBe('no translation label');
+});
