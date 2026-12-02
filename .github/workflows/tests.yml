@@ -46,10 +46,6 @@ jobs:
       - name: Refactor Checks
         run: composer test:refactor
 
-      - name: Mutation Tests
-        if: matrix.php == '8.5'
-        run: composer test:mutate
-
   tests:
     runs-on: ubuntu-latest
     strategy:

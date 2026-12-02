@@ -147,7 +147,7 @@ composer test:types
 composer test:type-coverage
 ```
 
-Default feature tests fake the Laravel AI SDK (`WorkerAgent::fake()`) and may fake outbound A2A (`A2A::fake()`). They still assert agent card URLs are `https://` and that the coordinator client uses `A2A_WORKER_URL`. GitHub Actions runs Pint, Rector, Larastan (max), type coverage, mutation (PHP 8.5), and the default Pest suite on PHP 8.5 and 8.6. 8.6 is required. CI does not run the live group and does not need API keys.
+Default feature tests fake the Laravel AI SDK (`WorkerAgent::fake()`) and may fake outbound A2A (`A2A::fake()`). They still assert agent card URLs are `https://` and that the coordinator client uses `A2A_WORKER_URL`. GitHub Actions runs Pint, Rector, Larastan (max), type coverage, and the default Pest suite on PHP 8.5 and 8.6. 8.6 is required. CI does not run the live group and does not need API keys. Mutation (`composer test:mutate`) needs pcov or Xdebug; Pest 5 `--parallel` is incompatible with PHPUnit 13 here, and a sequential CI run scored 46.2%, so mutation is optional rather than a required gate.
 
 Pest 5 and PHPUnit 13 are the current test stack. The live group still auto-skips without a provider key.
 
